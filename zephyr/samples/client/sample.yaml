@@ -1,15 +1,51 @@
 sample:
-  description: MQTT client sample application
-  name: MQTT client
+  name: wolfMQTT client
+  description: Publish and receive on every QoS level through an MQTT broker
 common:
+  tags:
+    - wolfmqtt
   harness: console
   harness_config:
+    fixture: mqtt_broker
     type: one_line
     regex:
-      - "Zephyr MQTT test passed"
+      - "wolfMQTT sample passed"
+  platform_allow: qemu_x86
+  integration_platforms:
+    - qemu_x86
 tests:
-  sample.lib.wolfmqtt_client:
-    timeout: 10
-    platform_allow: qemu_x86
-    integration_platforms:
-      - qemu_x86
+  # Runs share one broker, so each has its own client ID and topic.
+  sample.wolfmqtt.client:
+    timeout: 60
+    extra_configs:
+      - CONFIG_WOLFMQTT_SAMPLE_CLIENT_ID="zephyr-plain"
+      - CONFIG_WOLFMQTT_SAMPLE_TOPIC="wolfMQTT/zephyr/plain"
+  sample.wolfmqtt.client.tls:
+    timeout: 120
+    extra_args: EXTRA_CONF_FILE=overlay-tls.conf
+    extra_configs:
+      - CONFIG_WOLFMQTT_SAMPLE_CLIENT_ID="zephyr-tls"
+      - CONFIG_WOLFMQTT_SAMPLE_TOPIC="wolfMQTT/zephyr/tls"
+  sample.wolfmqtt.client.nonblock:
+    timeout: 60
+    extra_configs:
+      - CONFIG_WOLFMQTT_NONBLOCK=y
+      - CONFIG_WOLFMQTT_SAMPLE_CLIENT_ID="zephyr-nonblock"
+      - CONFIG_WOLFMQTT_SAMPLE_TOPIC="wolfMQTT/zephyr/nonblock"
+  sample.wolfmqtt.client.dns_ipv6:
+    build_only: true
+    extra_configs:
+      - CONFIG_NET_UDP=y
+      - CONFIG_DNS_RESOLVER=y
+      - CONFIG_NET_IPV6=y
+      - CONFIG_NET_CONFIG_NEED_IPV6=n
+  sample.wolfmqtt.client.tls_multithread:
+    build_only: true
+    extra_args: EXTRA_CONF_FILE=overlay-tls.conf
+    extra_configs:
+      - CONFIG_WOLFMQTT_MULTITHREAD=y
+  sample.wolfmqtt.client.qos1_no_strings:
+    build_only: true
+    extra_configs:
+      - CONFIG_WOLFMQTT_MAX_QOS=1
+      - CONFIG_WOLFMQTT_ERROR_STRINGS=n

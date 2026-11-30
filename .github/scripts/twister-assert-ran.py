@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Fail unless each named twister suite passed, or built for --built-only.
+
+    twister-assert-ran.py <twister.json> <suite> ... [--built-only <suite> ...]
+"""
+
+import json
+import sys
+
+
+def main(argv):
+    wanted, expect = [], "passed"
+    for arg in argv[2:]:
+        if arg == "--built-only":
+            expect = "not run"
+        else:
+            wanted.append((arg, expect))
+    if not wanted:
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    report = argv[1]
+
+    try:
+        with open(report) as fh:
+            suites = json.load(fh).get("testsuites", [])
+    except (OSError, ValueError) as exc:
+        print(f"::error::cannot read {report}: {exc}", file=sys.stderr)
+        return 1
+
+    # twister names a suite by its path; match on the trailing component, and
+    # check every entry so one good status cannot mask a bad one.
+    seen = {}
+    for suite in suites:
+        name = suite.get("name", "").rsplit("/", 1)[-1]
+        seen.setdefault(name, []).append(suite.get("status"))
+
+    rc = 0
+    for name, expect in wanted:
+        statuses = seen.get(name)
+        if statuses is None:
+            print(f"::error::{name} did not run (not in {report})",
+                  file=sys.stderr)
+            rc = 1
+            continue
+        bad = [s for s in statuses if s != expect]
+        if bad:
+            print(f"::error::{name} status is '{bad[0]}', expected '{expect}'",
+                  file=sys.stderr)
+            rc = 1
+        else:
+            print(f"{name}: {expect}")
+
+    return rc
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

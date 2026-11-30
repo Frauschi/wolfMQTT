@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+mainmenu "wolfMQTT broker sample"
+
+menu "wolfMQTT broker sample"
+
+config WOLFMQTT_SAMPLE_BROKER_PORT
+	int "Port the broker listens on"
+	default 1883
+
+config WOLFMQTT_SAMPLE_TOPIC
+	string "Topic the local client publishes and subscribes to"
+	default "wolfMQTT/zephyr/broker"
+
+endmenu
+
+source "Kconfig.zephyr"

@@ -1,19 +1,158 @@
-menuconfig WOLFMQTT
-	bool "wolfMQTT module support"
-
-if WOLFMQTT
-config WOLFMQTT_SETTINGS_FILE
-	string "wolfMQTT settings file"
-	help
-	  Use a specific wolfMQTT settings file.
-
-config WOLFMQTT_TLS
-	bool "wolfMQTT TLS support"
-	default n
-	select WOLFSSL
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 config ZEPHYR_WOLFMQTT_MODULE
 	bool
-	depends on WOLFMQTT
-endif
 
+config WOLFMQTT_PROMPTLESS
+	bool
+	help
+	  Hides the wolfMQTT menu entry. Set this from your own Kconfig when you
+	  "select WOLFMQTT" there, so menuconfig shows it as always-on instead of
+	  a switch the user cannot actually turn off.
+
+menuconfig WOLFMQTT
+	bool "wolfMQTT Support" if !WOLFMQTT_PROMPTLESS
+	help
+	  Build the wolfMQTT client library as a Zephyr module. See
+	  zephyr/README.md for the integration.
+
+if WOLFMQTT
+
+config WOLFMQTT_SETTINGS_FILE
+	string "wolfMQTT settings file"
+	help
+	  Header that configures wolfMQTT in place of the module's Kconfig
+	  derived defaults. The build searches the application directory and its
+	  src/ for it. The TLS, MQTT-SN, broker and built-in transport options
+	  apply either way.
+
+config WOLFMQTT_HAS_SETTINGS_FILE
+	bool
+	default y if WOLFMQTT_SETTINGS_FILE != ""
+
+comment "Features"
+
+config WOLFMQTT_TLS
+	bool "TLS support"
+	depends on WOLFSSL
+	help
+	  Define ENABLE_MQTT_TLS and link the wolfSSL module.
+
+config WOLFMQTT_SN
+	bool "MQTT-SN client"
+	help
+	  Define WOLFMQTT_SN and build the MQTT-SN client.
+
+config WOLFMQTT_BUILTIN_TRANSPORT
+	bool "Built-in socket transport"
+	default y
+	depends on NET_SOCKETS
+	help
+	  Build MqttZephyrNet_Init(), a TCP transport on Zephyr's socket API.
+	  See zephyr/include/wolfmqtt/mqtt_zephyr_net.h.
+
+config WOLFMQTT_V5
+	bool "MQTT v5.0"
+	depends on !WOLFMQTT_HAS_SETTINGS_FILE
+	help
+	  Define WOLFMQTT_V5.
+
+config WOLFMQTT_PROPERTY_CB
+	bool "MQTT v5.0 property callback"
+	default y
+	depends on WOLFMQTT_V5
+	help
+	  Define WOLFMQTT_PROPERTY_CB.
+
+config WOLFMQTT_DISCONNECT_CB
+	bool "Disconnect callback"
+	depends on !WOLFMQTT_HAS_SETTINGS_FILE
+	help
+	  Define WOLFMQTT_DISCONNECT_CB.
+
+config WOLFMQTT_NONBLOCK
+	bool "Non-blocking I/O"
+	depends on !WOLFMQTT_HAS_SETTINGS_FILE
+	help
+	  Define WOLFMQTT_NONBLOCK.
+
+config WOLFMQTT_MULTITHREAD
+	bool "Multi-threading"
+	depends on MULTITHREADING
+	depends on !USERSPACE
+	depends on !WOLFMQTT_HAS_SETTINGS_FILE
+	help
+	  Define WOLFMQTT_MULTITHREAD, so one client can be used from several
+	  threads. The client locks with Zephyr semaphores.
+
+config WOLFMQTT_MAX_QOS
+	int "Highest QoS level"
+	range 0 2
+	default 2
+	depends on !WOLFMQTT_HAS_SETTINGS_FILE
+	help
+	  Set WOLFMQTT_MAX_QOS. Lower values compile out the QoS 1 and 2
+	  handshakes.
+
+config WOLFMQTT_ERROR_STRINGS
+	bool "Error strings"
+	default y
+	depends on !WOLFMQTT_HAS_SETTINGS_FILE
+	help
+	  Disable to define WOLFMQTT_NO_ERROR_STRINGS, so that
+	  MqttClient_ReturnCodeToString() returns one fixed string.
+
+config WOLFMQTT_DEBUG
+	bool "Debug logging"
+	depends on !WOLFMQTT_HAS_SETTINGS_FILE
+	help
+	  Define DEBUG_WOLFMQTT, plus WOLFMQTT_DEBUG_CLIENT and
+	  WOLFMQTT_DEBUG_SOCKET, and print through printk().
+
+config WOLFMQTT_BROKER
+	bool "Embedded broker"
+	depends on NET_SOCKETS
+	help
+	  Define WOLFMQTT_BROKER and build the embedded broker with
+	  MqttBrokerNet_Zephyr_Init().
+
+if WOLFMQTT_BROKER
+
+config WOLFMQTT_BROKER_RETAINED
+	bool "Retained messages"
+	default y
+	depends on !WOLFMQTT_HAS_SETTINGS_FILE
+	help
+	  Disable to define WOLFMQTT_BROKER_NO_RETAINED.
+
+config WOLFMQTT_BROKER_WILL
+	bool "Last Will and Testament"
+	default y
+	depends on !WOLFMQTT_HAS_SETTINGS_FILE
+	help
+	  Disable to define WOLFMQTT_BROKER_NO_WILL.
+
+config WOLFMQTT_BROKER_WILDCARDS
+	bool "Topic wildcards"
+	default y
+	depends on !WOLFMQTT_HAS_SETTINGS_FILE
+	help
+	  Disable to define WOLFMQTT_BROKER_NO_WILDCARDS.
+
+config WOLFMQTT_BROKER_AUTH
+	bool "Username and password authentication"
+	default y
+	depends on !WOLFMQTT_HAS_SETTINGS_FILE
+	help
+	  Disable to define WOLFMQTT_BROKER_NO_AUTH.
+
+endif # WOLFMQTT_BROKER
+
+config APP_LINK_WITH_WOLFMQTT
+	bool "Link 'app' with wolfMQTT"
+	default y
+	help
+	  Give 'app' the wolfMQTT interface library, which carries the compile
+	  definitions and include paths the public headers expect.
+
+endif # WOLFMQTT

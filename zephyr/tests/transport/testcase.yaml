@@ -1,0 +1,17 @@
+common:
+  tags:
+    - wolfmqtt
+  harness: console
+  harness_config:
+    type: one_line
+    regex:
+      - "wolfMQTT transport test result: 0"
+  timeout: 120
+  platform_allow: qemu_x86
+  integration_platforms:
+    - qemu_x86
+tests:
+  wolfmqtt.transport: {}
+  wolfmqtt.transport.nonblock:
+    extra_configs:
+      - CONFIG_WOLFMQTT_NONBLOCK=y

@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+mainmenu "wolfMQTT client sample"
+
+menu "wolfMQTT client sample"
+
+config WOLFMQTT_SAMPLE_BROKER_HOST
+	string "Broker address or host name"
+	default "10.0.2.2"
+	help
+	  The default is the host as seen from QEMU user-mode networking.
+
+config WOLFMQTT_SAMPLE_BROKER_PORT
+	int "Broker port"
+	default 18883 if WOLFMQTT_TLS
+	default 11883
+	help
+	  The defaults match scripts/broker_test/mosquitto.conf.
+
+config WOLFMQTT_SAMPLE_CLIENT_ID
+	string "MQTT client identifier"
+	default "wolfMQTT-zephyr-sample"
+
+config WOLFMQTT_SAMPLE_TOPIC
+	string "Topic to publish and subscribe to"
+	default "wolfMQTT/zephyr/sample"
+
+config WOLFMQTT_SAMPLE_TLS_PEER_NAME
+	string "Name to verify the broker certificate against"
+	default "localhost"
+	depends on WOLFMQTT_TLS
+	help
+	  Also sent as SNI. Leave empty to verify against the broker address.
+
+config WOLFMQTT_SAMPLE_CA_CERT
+	string "Trust anchor PEM file"
+	default ""
+	depends on WOLFMQTT_TLS
+	help
+	  Relative to the sample directory. The default is
+	  scripts/broker_test/ca-cert.pem, which signs the test broker.
+
+endmenu
+
+source "Kconfig.zephyr"

@@ -1,0 +1,42 @@
+# vim:ft=automake
+# included from Top Level Makefile.am
+# All paths should be given relative to the root
+
+EXTRA_DIST += zephyr/CMakeLists.txt
+EXTRA_DIST += zephyr/include/wolfmqtt/mqtt_zephyr_net.h
+EXTRA_DIST += zephyr/Kconfig
+EXTRA_DIST += zephyr/module.yml
+EXTRA_DIST += zephyr/README.md
+EXTRA_DIST += zephyr/samples/broker/boards/native_sim_native_64.conf
+EXTRA_DIST += zephyr/samples/broker/boards/native_sim.conf
+EXTRA_DIST += zephyr/samples/broker/boards/qemu_x86.conf
+EXTRA_DIST += zephyr/samples/broker/CMakeLists.txt
+EXTRA_DIST += zephyr/samples/broker/Kconfig
+EXTRA_DIST += zephyr/samples/broker/prj.conf
+EXTRA_DIST += zephyr/samples/broker/sample.yaml
+EXTRA_DIST += zephyr/samples/broker/src/main.c
+EXTRA_DIST += zephyr/samples/client/boards/native_sim_native_64.conf
+EXTRA_DIST += zephyr/samples/client/boards/native_sim.conf
+EXTRA_DIST += zephyr/samples/client/boards/qemu_x86.conf
+EXTRA_DIST += zephyr/samples/client/CMakeLists.txt
+EXTRA_DIST += zephyr/samples/client/Kconfig
+EXTRA_DIST += zephyr/samples/client/overlay-tls.conf
+EXTRA_DIST += zephyr/samples/client/prj.conf
+EXTRA_DIST += zephyr/samples/client/sample.yaml
+EXTRA_DIST += zephyr/samples/client/src/main.c
+EXTRA_DIST += zephyr/src/mqtt_zephyr_net.c
+EXTRA_DIST += zephyr/tests/transport/boards/native_sim_native_64.conf
+EXTRA_DIST += zephyr/tests/transport/boards/native_sim.conf
+EXTRA_DIST += zephyr/tests/transport/boards/qemu_x86.conf
+EXTRA_DIST += zephyr/tests/transport/CMakeLists.txt
+EXTRA_DIST += zephyr/tests/transport/prj.conf
+EXTRA_DIST += zephyr/tests/transport/src/main.c
+EXTRA_DIST += zephyr/tests/transport/testcase.yaml
+EXTRA_DIST += zephyr/tests/unit/CMakeLists.txt
+EXTRA_DIST += zephyr/tests/unit/prj.conf
+EXTRA_DIST += zephyr/tests/unit/src/main.c
+EXTRA_DIST += zephyr/tests/unit/src/test_clock.h
+EXTRA_DIST += zephyr/tests/unit/src/unit_mqtt_settings.h
+EXTRA_DIST += zephyr/tests/unit/testcase.yaml
+EXTRA_DIST += zephyr/wolfmqtt_zephyr_settings.h
+EXTRA_DIST += zephyr/include.am

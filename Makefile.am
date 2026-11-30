@@ -38,6 +38,7 @@ include tests/include.am
 include scripts/include.am
 include IDE/include.am
 include cmake/include.am
+include zephyr/include.am
 
 EXTRA_DIST+= README.md
 EXTRA_DIST+= ChangeLog.md

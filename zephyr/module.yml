@@ -1,4 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: wolfmqtt
 build:
   cmake: zephyr
   kconfig: zephyr/Kconfig
-
+security:
+  external-references:
+    - pkg:github/wolfssl/wolfmqtt@v2.2.0
