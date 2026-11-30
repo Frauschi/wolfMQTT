@@ -96,6 +96,15 @@
          * if wm_SemUnlock may be called by a thread other than the one that
          * locked the semaphore. */
 
+    #elif defined(WOLFMQTT_ZEPHYR)
+        /* Before __linux__, which native_sim also defines */
+        #include <zephyr/kernel.h>
+        typedef struct k_sem wm_Sem;
+        #define WOLFMQTT_SEM_SIGNAL
+        #define WOLFMQTT_THREAD_ID_T k_tid_t
+        #define WOLFMQTT_THREAD_SELF() k_current_get()
+        #define WOLFMQTT_THREAD_EQUAL(a, b) ((a) == (b))
+
     #elif defined(__MACH__)
         /* Apple Style Dispatch Semaphore */
         #include <dispatch/dispatch.h>
@@ -391,6 +400,10 @@ enum MqttPacketResponseCodes {
         #if defined(WOLFMQTT_MULTITHREAD) && defined(WOLFMQTT_DEBUG_THREAD)
             #ifdef USE_WINDOWS_API
                 #define PRINTF(_f_, ...)  printf( ("%lx: "_f_ LINE_END), GetCurrentThreadId(), ##__VA_ARGS__)
+            #elif defined(WOLFMQTT_ZEPHYR)
+                #include <zephyr/kernel.h>
+                #define PRINTF(_f_, ...)  printk( ("%p: "_f_ LINE_END), \
+                    (void*)k_current_get(), ##__VA_ARGS__)
             #elif defined(__MACH__)
                 #include <pthread.h>
                 #define PRINTF(_f_, ...)  printf( ("%p: "_f_ LINE_END), (void*)pthread_self(), ##__VA_ARGS__)

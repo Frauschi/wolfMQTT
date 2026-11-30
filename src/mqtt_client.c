@@ -107,6 +107,28 @@ static int MqttClient_SendIdReserve_Locked(MqttClient* client, word16 packet_id,
      * int wm_SemUnlock(wm_Sem *s)
      */
 
+#elif defined(WOLFMQTT_ZEPHYR)
+    /* Zephyr binary semaphore */
+    int wm_SemInit(wm_Sem *s) {
+        if (k_sem_init(s, 1, 1) != 0) {
+            return MQTT_TRACE_ERROR(MQTT_CODE_ERROR_SYSTEM);
+        }
+        return 0;
+    }
+    int wm_SemFree(wm_Sem *s) {
+        (void)s;
+        return 0;
+    }
+    int wm_SemLock(wm_Sem *s) {
+        if (k_sem_take(s, K_FOREVER) != 0) {
+            return MQTT_TRACE_ERROR(MQTT_CODE_ERROR_SYSTEM);
+        }
+        return 0;
+    }
+    int wm_SemUnlock(wm_Sem *s) {
+        k_sem_give(s);
+        return 0;
+    }
 #elif defined(__MACH__)
 
     /* Apple style dispatch semaphore */
